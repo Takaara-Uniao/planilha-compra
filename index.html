@@ -32,6 +32,7 @@
   #login label{display:block;font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--text-strong);margin-bottom:6px}
   #login input{width:100%;height:48px;padding:0 14px;font:400 16px "Urbanist",sans-serif;color:var(--text-strong);background:var(--surface-card);border:1px solid var(--border-default);border-radius:10px;margin-bottom:6px;outline:none;transition:box-shadow .14s var(--ease),border-color .14s}
   #login input:focus{border-color:var(--green-500);box-shadow:var(--ring-focus)}
+  #login .campo{position:relative}#login .campo input{padding-right:46px}#login .campo .olho{position:absolute;right:8px;top:24px;transform:translateY(-50%);width:34px;height:34px;margin:0;padding:0;background:none;border:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}#login .campo .olho:hover{background:rgba(0,0,0,.06)}
   #login button{width:100%;height:48px;margin-top:10px;font:600 15px "Urbanist",sans-serif;border:0;border-radius:10px;background:var(--green-600);color:#fff;cursor:pointer;transition:background .14s var(--ease),transform .08s}
   #login button:hover{background:var(--green-700)} #login button:active{transform:scale(.98)}
   #login .err{color:var(--red-500);min-height:18px;font-size:13px;margin-bottom:4px}
@@ -241,7 +242,7 @@
     <div class="eyebrow">Planilhas Takaara</div>
     <h1>Acesso restrito</h1>
     <label for="senha">Senha</label>
-    <input type="password" id="senha" placeholder="Digite a senha" autocomplete="current-password" autofocus>
+    <div class="campo"><input type="password" id="senha" placeholder="Digite a senha" autocomplete="current-password" autofocus><button type="button" class="olho" id="olho" aria-label="Mostrar senha"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button></div>
     <div class="err" id="err"></div>
     <button type="submit">Entrar</button>
   </form>
@@ -723,5 +724,6 @@ $("#fLogin").addEventListener("submit",async e=>{
 });
 try{ localStorage.removeItem("frete_ok"); const hh=sessionStorage.getItem("frete_ok"), u=USUARIOS.find(x=>x.h===hh); if (u){ ROLE=u; abrir(); } }catch(e){}
 </script>
+<script>(function(){var b=document.getElementById("olho");if(!b)return;b.addEventListener("click",function(){var i=document.getElementById("senha"),v=i.type==="password";i.type=v?"text":"password";b.querySelector(".risco").style.display=v?"block":"none";b.setAttribute("aria-label",v?"Ocultar senha":"Mostrar senha");i.focus()})})();</script>
 </body>
 </html>
