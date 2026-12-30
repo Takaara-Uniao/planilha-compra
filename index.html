@@ -223,7 +223,7 @@
     table.comp tr{break-inside:avoid}
     .comp tr.pb{break-after:page}
     #tab2{margin-top:0!important}
-    .comp tbody td,.comp th.hd{height:6.4mm!important}
+    .comp tbody td,.comp th.hd{height:5.8mm!important}
     .comp .tit td{height:8mm!important}.comp .sub td{height:4mm!important}.comp th.hd{height:9mm!important}
     .comp tr.tot td{height:6mm!important}
     .forn .l input.lab::placeholder{color:transparent}
@@ -281,7 +281,7 @@
     <span id="dicaCompras">Compras: preencha as colunas coloridas e as dos vendedores/Pedra. Prev. Venda, Compra Sugerida e Estratégia calculam sozinhas.</span>
     <span id="dicaFrete">Marcos: preencha caixas (1ª coluna de cada linha) e preço (2ª). Custo e Total calculam sozinhos. O nome de cada linha (cabeçalho inclinado) e os nomes dos fornecedores/produtos de baixo podem ser editados clicando no texto; o botão Altura das linhas aumenta ou diminui o tamanho.</span><br>
     A planilha troca sozinha para a semana seguinte (segunda, quarta e sexta) na sexta-feira.
-    &nbsp;·&nbsp;versão 21/12-A<span id="spSenha">&nbsp;·&nbsp;<a id="lnkSenha">Gerar código de nova senha</a></span>
+    &nbsp;·&nbsp;versão 30/12-A<span id="spSenha">&nbsp;·&nbsp;<a id="lnkSenha">Gerar código de nova senha</a></span>
   </div></div>
 </div>
 
@@ -598,7 +598,7 @@ function desenharCompras(){
     });
     rows.push(s+'</tr>');
   });
-  const PB=27;
+  const PB=28;
   rows[PB-1]=rows[PB-1].replace('<tr class="','<tr class="pb ');
   h+=rows.join("");
   h+='<tr class="tot"><td colspan="2">TOTAIS</td>'+cv.slice(2).map(c=>
