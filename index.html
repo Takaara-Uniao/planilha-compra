@@ -232,6 +232,7 @@
     .comp td.in input{font-size:9px}
     .comp td.ob input::placeholder{color:transparent}
   }
+  #tab.comp input.auto{background:#E1F4E8!important;font-weight:700;color:#0A4F27}
 </style>
 <style id="pgst"></style>
 </head>
@@ -281,7 +282,7 @@
     <span id="dicaCompras">Compras: preencha as colunas coloridas e as dos vendedores/Pedra. Prev. Venda, Compra Sugerida e Estratégia calculam sozinhas.</span>
     <span id="dicaFrete">Marcos: preencha caixas (1ª coluna de cada linha) e preço (2ª). Custo e Total calculam sozinhos. O nome de cada linha (cabeçalho inclinado) e os nomes dos fornecedores/produtos de baixo podem ser editados clicando no texto; o botão Altura das linhas aumenta ou diminui o tamanho.</span><br>
     A planilha troca sozinha para a semana seguinte (segunda, quarta e sexta) na sexta-feira.
-    &nbsp;·&nbsp;versão 30/12-A<span id="spSenha">&nbsp;·&nbsp;<a id="lnkSenha">Gerar código de nova senha</a></span>
+    &nbsp;·&nbsp;versão 31/12-A<span id="spSenha">&nbsp;·&nbsp;<a id="lnkSenha">Gerar código de nova senha</a></span>
   </div></div>
 </div>
 
@@ -402,6 +403,32 @@ function salvar(id,val){
     catch(e){ setStatus("Sem conexão – salvo só neste aparelho"); }
   },500);
 }
+
+/* ---------- Compra Fornec. vinda do Pedido Fornecedores / conferência do Recebimento ---------- */
+const PF_CODS = [1, 4, 7, 5, 6, 2, 79, 22, 150, 9, 11, 57, 10, 56, 121, 865, 146, 12, 110, 37, 24, 34, 179, 136, 178, null, 104, 90, 165, 15, 29, 19, 20, 21, 173, 159, 115, 25, 27, 32, 30, 31, 35, 194, 36, 38, 40, 39, 77, 33, 186, 46, 13, 3, 42, 152, 47, 41]; /* posição do produto no Pedido Fornecedores -> código ERP */
+let RECEB = {};   /* código -> quantidade (pedida, ou a conferida pelo Recebimento) */
+function calcReceb(p,c){
+  const out={};
+  PF_CODS.forEach((cod,r)=>{ if(!cod) return; let tot=0, tem=false;
+    for(let k=0;k<18;k++){ const o=num(p["q"+r+"_"+k]), cf=c["c"+r+"_"+k];
+      if (cf!==undefined){ tem=true; tot+=num(cf); } else if (o>0){ tem=true; tot+=o; } }
+    if (tem) out[cod]=tot; });
+  return out;
+}
+async function buscarReceb(dia){
+  if (ehVend() || !ehCompras()) return {};
+  try{ const [p,c]=await Promise.all([dbGet("pf/"+dia),dbGet("rec/"+dia)]); return calcReceb(p||{},c||{}); }catch(e){ return null; }
+}
+function aplicarReceb(){
+  if (!ehCompras() || ehVend()) return;
+  lista().forEach((p,r)=>{
+    const el=document.querySelector('[data-id="k'+r+'"]'); if(!el) return;
+    const v=RECEB[p[0]];
+    if (v===undefined){ if(el.readOnly){ el.readOnly=false; el.classList.remove("auto"); el.title=""; el.value=dados["k"+r]??""; } return; }
+    el.value=fmt(v,v%1?2:0); el.readOnly=true; el.classList.add("auto");
+    el.title="Vem do Pedido Fornecedores (quantidade pedida) e é trocada pela quantidade conferida no Recebimento";
+  });
+}
 async function salvarNomes(){
   lsSet("frete_nomes",nomes);
   if (online()) { try{ await dbPut("frete/linhas",nomes); }catch(e){} }
@@ -411,15 +438,16 @@ const filtro = o => { if(!ehVend()||!ehCompras()) return o; const x={}; for(cons
 async function carregar(){
   const dia = iso(dataDia(diaSel));
   dados = filtro(lsGet(aba+"_"+dia) || {});
+  RECEB = {};
   const nm = lsGet("frete_nomes"); if (nm) nomes = nm;
   desenhar();
   if (online()){
     try{
       setStatus("Carregando…");
       const ab=aba;
-      const [r, n, fo] = await Promise.all([dbGet(ab+"/"+dia), ab==="frete"?dbGet("frete/linhas"):Promise.resolve(null), ab==="frete"?dbGet("frete/forn"):Promise.resolve(null)]);
+      const [r, n, fo, rcb] = await Promise.all([dbGet(ab+"/"+dia), ab==="frete"?dbGet("frete/linhas"):Promise.resolve(null), ab==="frete"?dbGet("frete/forn"):Promise.resolve(null), buscarReceb(dia)]);
       if (iso(dataDia(diaSel))!==dia || aba!==ab) return;
-      dados = filtro(r || {});
+      dados = filtro(r || {}); if (rcb) RECEB = rcb;
       if (fo) { fornData = normForn(fo); lsSet("frete_forn",fornData); }
       if (n) { nomes = Array.isArray(n)?n.map(x=>x||""):Object.assign(NOMES_PADRAO.slice(),n); lsSet("frete_nomes",nomes); }
       desenhar(); setStatus("Sincronizado ✓");
@@ -431,9 +459,9 @@ async function atualizar(){           // chamado a cada 10 s
   const dia = iso(dataDia(diaSel));
   try{
     const ab=aba;
-    const [r, n, fo] = await Promise.all([dbGet(ab+"/"+dia), ab==="frete"?dbGet("frete/linhas"):Promise.resolve(null), ab==="frete"?dbGet("frete/forn"):Promise.resolve(null)]);
+    const [r, n, fo, rcb] = await Promise.all([dbGet(ab+"/"+dia), ab==="frete"?dbGet("frete/linhas"):Promise.resolve(null), ab==="frete"?dbGet("frete/forn"):Promise.resolve(null), buscarReceb(dia)]);
     if (iso(dataDia(diaSel))!==dia || aba!==ab) return;
-    const rem = r || {};
+    const rem = r || {}; if (rcb) RECEB = rcb;
     if (fo && !document.activeElement?.dataset?.forn){
       const nf=normForn(fo);
       if (JSON.stringify(nf)!==JSON.stringify(fornData)){ fornData=nf; lsSet("frete_forn",fornData); const vals={}; document.querySelectorAll("[data-id^=s]").forEach(e=>vals[e.dataset.id]=e.value); desenharForn(); document.querySelectorAll("[data-id^=s]").forEach(e=>{ e.value=vals[e.dataset.id]??""; }); }
@@ -448,7 +476,7 @@ async function atualizar(){           // chamado a cada 10 s
       document.querySelectorAll("[data-nome]").forEach(el=>{ const v=arr[+el.dataset.nome]||""; if(el.value!==v){ el.value=v; ajustaRot(el); } });
       nomes = arr;
     }
-    recalcular(); setStatus("Sincronizado ✓ "+new Date().toLocaleTimeString("pt-BR").slice(0,5));
+    aplicarReceb(); recalcular(); setStatus("Sincronizado ✓ "+new Date().toLocaleTimeString("pt-BR").slice(0,5));
   }catch(e){ setStatus("Sem conexão"); }
 }
 
@@ -608,7 +636,7 @@ function desenharCompras(){
   $("#tab").className="comp"; $("#tab").innerHTML=h;
   $("#tab2").style.display="none"; $("#tab2").innerHTML="";
   document.querySelectorAll("[data-id]").forEach(el=>{ el.value = dados[el.dataset.id] ?? ""; });
-  recalcular(); fixarPos();
+  aplicarReceb(); recalcular(); fixarPos();
 }
 function fixarPos(){
   const th=document.querySelector("#tab.comp th.hd"); if(!th) return;
@@ -633,7 +661,7 @@ function recalcCompras(){
   lista().forEach((p,r)=>{
     let h=0; CCOLS.forEach(c=>{ const v=num(dados[c+r]); tot[c]+=v; h+=v; });
     if (vend) return;
-    const est=num(dados["i"+r]), forn=num(dados["k"+r]), l=num(dados["l"+r]);
+    const est=num(dados["i"+r]), forn=RECEB[p[0]]!==undefined?RECEB[p[0]]:num(dados["k"+r]), l=num(dados["l"+r]);
     const temEst=String(dados["i"+r]??"").trim()!=="";
     const sug=Math.max(0,h-est), m=est+forn-l;
     tot.H+=h; if(temEst) tot.S+=sug; tot.M+=m;
