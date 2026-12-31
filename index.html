@@ -417,7 +417,7 @@ function calcReceb(p,c){
 }
 async function buscarReceb(dia){
   if (ehVend() || !ehCompras()) return {};
-  try{ const [p,c]=await Promise.all([dbGet("pf/"+dia),dbGet("rec/"+dia)]); return calcReceb(p||{},c||{}); }catch(e){ return null; }
+  try{ const p=await dbGet("pf/"+dia); let c={}; try{ c=await dbGet("rec/"+dia)||{}; }catch(e){} return calcReceb(p||{},c); }catch(e){ return null; }
 }
 function aplicarReceb(){
   if (!ehCompras() || ehVend()) return;
