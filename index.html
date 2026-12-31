@@ -412,6 +412,7 @@ function calcReceb(p,c){
   PF_CODS.forEach((cod,r)=>{ if(!cod) return; let tot=0, tem=false;
     for(let k=0;k<18;k++){ const o=num(p["q"+r+"_"+k]), cf=c["c"+r+"_"+k];
       if (cf!==undefined){ tem=true; tot+=num(cf); } else if (o>0){ tem=true; tot+=o; } }
+    for(let k=100;k<110;k++){ const cf=c["c"+r+"_"+k]; if (cf!==undefined){ tem=true; tot+=num(cf); } }  /* fornecedores criados pelo Recebimento */
     if (tem) out[cod]=tot; });
   return out;
 }
